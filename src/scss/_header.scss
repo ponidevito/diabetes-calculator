@@ -1,19 +1,21 @@
 // ---------- app top bar ----------
-// Trimmed from the breadunits.top site header: no page nav, just the
-// brand mark plus the language switch and theme toggle.
 .site-header {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
 }
 
 .site-header__inner {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+  gap: 0.75rem;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
 }
 
 .site-header__spacer {
@@ -23,37 +25,48 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.5rem;
   font-weight: 700;
   color: var(--text);
   letter-spacing: -0.02em;
-  font-size: 1.02rem;
+  font-size: 0.98rem;
+  min-width: 0;
   img {
-    max-width: 30px;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: 7px;
   }
-  @media (max-width: 360px) {
-    span {
-      display: none;
-    }
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
 .header-tools {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
+  flex-shrink: 0;
 }
 
 .icon-btn {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
-  border-radius: 50px;
+  border-radius: 50%;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.icon-btn--sm {
+  width: 32px;
+  height: 32px;
 }
 .icon-btn:hover {
   background: var(--surface-2);
@@ -72,7 +85,7 @@
   display: block;
 }
 
-// ---------- language switch (custom listbox) ----------
+// ---------- language switch ----------
 .lang-switch {
   position: relative;
 }
@@ -80,26 +93,25 @@
 .lang-switch__toggle {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
   font: inherit;
   font-weight: 700;
-  font-size: 15px;
+  font-size: 0.85rem;
   line-height: 1;
-  min-height: 38px;
+  min-height: 36px;
   padding: 0 0.55rem;
-  background: transparent;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
   color: var(--text);
   cursor: pointer;
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease;
 }
 
 .lang-switch__flag {
-  width: 20px;
-  height: 14px;
+  width: 19px;
+  height: 13px;
   flex: none;
-  border-radius: 3px;
+  border-radius: 2.5px;
   overflow: hidden;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
   display: block;
@@ -111,14 +123,14 @@
 }
 
 .lang-switch__code {
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
 }
 
 .lang-switch__caret {
   width: 11px;
   height: 11px;
   color: var(--text-soft);
-  transition: transform 0.18s ease;
+  transition: transform 0.16s ease;
 }
 .lang-switch__toggle[aria-expanded="true"] .lang-switch__caret {
   transform: rotate(180deg);
@@ -128,21 +140,19 @@
   position: absolute;
   right: 0;
   top: calc(100% + 6px);
-  min-width: 190px;
+  min-width: 195px;
   margin: 0;
+  padding: 4px;
   list-style: none;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 14px;
   box-shadow: var(--shadow-lg);
-  z-index: 120;
+  z-index: 140;
   visibility: hidden;
   opacity: 0;
   transform: translateY(-6px);
-  transition:
-    opacity 0.16s ease,
-    transform 0.16s ease,
-    visibility 0.16s;
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
 }
 .lang-switch.is-open .lang-switch__menu {
   visibility: visible;
@@ -153,32 +163,22 @@
 .lang-switch__option {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.5rem 0.55rem;
-  font-size: 0.9rem;
+  gap: 0.55rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 9px;
+  font-size: 0.88rem;
   color: var(--text);
   cursor: pointer;
   white-space: nowrap;
-  &:first-child {
-    border-top-left-radius: 8px;
-    border-top-right-radius: 8px;
-  }
-  &:last-child {
-    border-bottom-left-radius: 8px;
-    border-bottom-right-radius: 8px;
-  }
 }
 .lang-switch__option:hover,
 .lang-switch__option:focus {
   background: var(--surface-2);
   outline: none;
 }
-.lang-switch__option:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: -2px;
-}
 .lang-switch__option[aria-selected="true"] {
-  font-weight: 600;
+  font-weight: 700;
+  background: var(--accent-soft);
 }
 
 .lang-switch__name {
@@ -194,10 +194,4 @@
 }
 .lang-switch__option[aria-selected="true"] .lang-switch__check {
   opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lang-switch__menu {
-    transition: none;
-  }
 }

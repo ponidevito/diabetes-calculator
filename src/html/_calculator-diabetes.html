@@ -1,13 +1,10 @@
-<!-- Calculator screen. Logic: build/js -> foods.js + i18n.js + main.js
-     Formula (unchanged from the original project):
-         XE = (carbohydrates per 100 g / 100) * portion weight / norm   (norm = 10 or 12)
-     Ported from https://breadunits.top (same author/project). -->
+<!-- Bread Units & Carb Calculator - App Shell -->
 <div class="calc-page">
    <header class="site-header">
       <div class="site-header__inner">
          <div class="brand">
-            <img src="img/logo.png" alt="Logo">
-            <span data-i18n="calc.title">Калькулятор хлібних одиниць</span>
+            <img src="img/logo.png" alt="Logo" width="28" height="28">
+            <span data-i18n="app.brand">Калькулятор ХО</span>
          </div>
          <div class="site-header__spacer"></div>
          <div class="header-tools">
@@ -33,7 +30,7 @@
                            <rect width="20" height="7" fill="#005BBB" />
                            <rect y="7" width="20" height="7" fill="#FFD500" />
                         </svg></span>
-                     <span class="lang-switch__name">Українська</span>
+                     <span class="lang-switch__name">Українська (ХО)</span>
                      <svg class="lang-switch__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M20 6L9 17l-5-5" />
@@ -49,7 +46,30 @@
                            <rect x="8.8" width="2.4" height="14" fill="#C8102E" />
                            <rect y="5.8" width="20" height="2.4" fill="#C8102E" />
                         </svg></span>
-                     <span class="lang-switch__name">English</span>
+                     <span class="lang-switch__name">English (BU)</span>
+                     <svg class="lang-switch__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 6L9 17l-5-5" />
+                     </svg>
+                  </li>
+                  <li class="lang-switch__option" role="option" data-lang="de" aria-selected="false" tabindex="-1">
+                     <span class="lang-switch__flag" aria-hidden="true"><svg viewBox="0 0 20 14">
+                           <rect width="20" height="4.67" fill="#000" />
+                           <rect y="4.67" width="20" height="4.67" fill="#DD0000" />
+                           <rect y="9.33" width="20" height="4.67" fill="#FFCE00" />
+                        </svg></span>
+                     <span class="lang-switch__name">Deutsch (BE / KE)</span>
+                     <svg class="lang-switch__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 6L9 17l-5-5" />
+                     </svg>
+                  </li>
+                  <li class="lang-switch__option" role="option" data-lang="pl" aria-selected="false" tabindex="-1">
+                     <span class="lang-switch__flag" aria-hidden="true"><svg viewBox="0 0 20 14">
+                           <rect width="20" height="7" fill="#FFFFFF" />
+                           <rect y="7" width="20" height="7" fill="#DC143C" />
+                        </svg></span>
+                     <span class="lang-switch__name">Polski (WW)</span>
                      <svg class="lang-switch__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M20 6L9 17l-5-5" />
@@ -60,7 +80,7 @@
                            <rect width="20" height="14" fill="#AA151B" />
                            <rect y="3.5" width="20" height="7" fill="#F1BF00" />
                         </svg></span>
-                     <span class="lang-switch__name">Español</span>
+                     <span class="lang-switch__name">Español (UP)</span>
                      <svg class="lang-switch__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M20 6L9 17l-5-5" />
@@ -70,19 +90,12 @@
             </div>
             <button class="icon-btn" id="theme-toggle" type="button" aria-pressed="false"
                data-i18n-attr="aria-label:theme.toggle" aria-label="Змінити тему">
-               <svg class="icon-sun" viewBox="0 0 32 32" fill="#000000" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M26,16c0,5.5-4.5,10-10,10S6,21.5,6,16S10.5,6,16,6S26,10.5,26,16z" fill="#FFC10A"></path>
-                  <path d="M16,1c-0.6,0-1,0.4-1,1v2c0,0.6,0.4,1,1,1s1-0.4,1-1V2C17,1.4,16.6,1,16,1z" fill="#F44236"></path>
-                  <path d="M16,27c-0.6,0-1,0.4-1,1v2c0,0.6,0.4,1,1,1s1-0.4,1-1v-2C17,27.4,16.6,27,16,27z" fill="#F44236"></path>
-                  <path d="M30,15h-2c-0.6,0-1,0.4-1,1s0.4,1,1,1h2c0.6,0,1-0.4,1-1S30.6,15,30,15z" fill="#F44236"></path>
-                  <path d="M4,15H2c-0.6,0-1,0.4-1,1s0.4,1,1,1h2c0.6,0,1-0.4,1-1S4.6,15,4,15z" fill="#F44236"></path>
-                  <path d="M25.2,5.4l-1.4,1.4c-0.4,0.4-0.4,1,0,1.4c0.2,0.2,0.5,0.3,0.7,0.3s0.5-0.1,0.7-0.3l1.4-1.4c0.4-0.4,0.4-1,0-1.4S25.6,5,25.2,5.4z" fill="#F44236"></path>
-                  <path d="M6.8,23.8l-1.4,1.4c-0.4,0.4-0.4,1,0,1.4c0.2,0.2,0.5,0.3,0.7,0.3s0.5-0.1,0.7-0.3l1.4-1.4c0.4-0.4,0.4-1,0-1.4S7.2,23.4,6.8,23.8z" fill="#F44236"></path>
-                  <path d="M6.8,5.4C6.4,5,5.8,5,5.4,5.4s-0.4,1,0,1.4l1.4,1.4C7,8.4,7.3,8.5,7.5,8.5S8,8.4,8.2,8.2c0.4-0.4,0.4-1,0-1.4L6.8,5.4z" fill="#F44236"></path>
-                  <path d="M25.2,23.8c-0.4-0.4-1-0.4-1.4,0s-0.4,1,0,1.4l1.4,1.4c0.2,0.2,0.5,0.3,0.7,0.3s0.5-0.1,0.7-0.3c0.4-0.4,0.4-1,0-1.4L25.2,23.8z" fill="#F44236"></path>
+               <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4" fill="#f59e0b" stroke="#f59e0b" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" stroke="#f59e0b" />
                </svg>
-               <svg class="icon-moon" fill="#2a5ffe" viewBox="0 0 35 35" xmlns="http://www.w3.org/2000/svg" stroke="#2a5ffe">
-                  <path d="M18.44,34.68a18.22,18.22,0,0,1-2.94-.24,18.18,18.18,0,0,1-15-20.86A18.06,18.06,0,0,1,9.59.63,2.42,2.42,0,0,1,12.2.79a2.39,2.39,0,0,1,1,2.41L11.9,3.1l1.23.22A15.66,15.66,0,0,0,23.34,21h0a15.82,15.82,0,0,0,8.47.53A2.44,2.44,0,0,1,34.47,25,18.18,18.18,0,0,1,18.44,34.68ZM10.67,2.89a15.67,15.67,0,0,0-5,22.77A15.66,15.66,0,0,0,32.18,24a18.49,18.49,0,0,1-9.65-.64A18.18,18.18,0,0,1,10.67,2.89Z"></path>
+               <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="#60a5fa" stroke="#60a5fa" />
                </svg>
             </button>
          </div>
@@ -91,120 +104,196 @@
 
    <main class="calc-page__body">
       <div class="calc-page__container">
-      <div class="calc-page__card view-panel" data-view="calculator" id="view-panel-calculator" aria-labelledby="view-tab-calculator">
-         <div class="calc-card" id="calculator" data-mode="food">
-            <h1 class="calc-card__title" data-i18n="calc.title">Калькулятор хлібних одиниць</h1>
+         <!-- ==================== VIEW 1: CALCULATOR ==================== -->
+         <div class="calc-page__card view-panel" data-view="calculator" id="view-panel-calculator" aria-labelledby="view-tab-calculator">
+            <div class="calc-card" id="calculator" data-mode="food">
+               <div class="calc-tabs" role="tablist" data-i18n-attr="aria-label:calc.tab.aria" aria-label="Режим розрахунку">
+                  <button type="button" class="calc-tab is-active" data-calc-tab="food"
+                     role="tab" aria-selected="true" data-i18n="calc.tab.food">За продуктом</button>
+                  <button type="button" class="calc-tab" data-calc-tab="manual" tabindex="-1"
+                     role="tab" aria-selected="false" data-i18n="calc.tab.manual">Вручну</button>
+               </div>
 
-            <div class="calc-tabs" role="tablist" data-i18n-attr="aria-label:calc.tab.aria" aria-label="Режим розрахунку">
-               <button type="button" class="calc-tab is-active" data-calc-tab="food"
-                  role="tab" aria-selected="true" data-i18n="calc.tab.food">За продуктом</button>
-               <button type="button" class="calc-tab" data-calc-tab="manual" tabindex="-1"
-                  role="tab" aria-selected="false" data-i18n="calc.tab.manual">Вручну</button>
+               <form id="calc-form" novalidate>
+                  <!-- Food searchable combobox -->
+                  <div class="field field--food">
+                     <div class="field__row">
+                        <label for="calc-food-input" data-i18n="calc.food">Продукт</label>
+                        <button type="button" class="fav-inline" id="calc-fav-btn" hidden aria-pressed="false"
+                           data-i18n-attr="aria-label:calc.fav.add" aria-label="Додати в обране">
+                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                           </svg>
+                        </button>
+                     </div>
+                     <div class="combobox" id="food-combobox">
+                        <svg class="combobox__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                           <circle cx="11" cy="11" r="7" />
+                           <path d="m21 21-4.3-4.3" />
+                        </svg>
+                        <input type="text" id="calc-food-input" autocomplete="off" spellcheck="false" role="combobox"
+                           aria-autocomplete="list" aria-expanded="false" aria-controls="food-listbox"
+                           data-i18n-attr="placeholder:calc.food.placeholder" placeholder="Пошук продукту…">
+                        <button type="button" class="combobox__clear" id="calc-food-clear" hidden
+                           data-i18n-attr="aria-label:calc.food.clear" aria-label="Очистити продукт">×</button>
+                        <div class="combobox__dropdown" id="food-listbox" role="listbox" hidden></div>
+                     </div>
+                     <input type="hidden" id="calc-food-id" value="">
+                  </div>
+
+                  <!-- Manual carbs -->
+                  <div class="field field--manual">
+                     <label for="calc-carbs" data-i18n="calc.carbs">Вуглеводи в 100 г</label>
+                     <div class="input-suffix">
+                        <input type="number" id="calc-carbs" name="carbs" inputmode="decimal"
+                           min="0.1" max="100" step="0.1" placeholder="60" autocomplete="off">
+                        <span data-i18n="calc.carbs.suffix">г</span>
+                     </div>
+                  </div>
+
+                  <!-- Portion weight + quick chips -->
+                  <div class="field">
+                     <label for="calc-weight" data-i18n="calc.weight">Вага порції</label>
+                     <div class="input-suffix">
+                        <input type="number" id="calc-weight" name="weight" inputmode="numeric"
+                           min="1" max="9999" step="1" placeholder="100" autocomplete="off">
+                        <span id="calc-weight-unit" data-i18n="calc.weight.suffix">г / мл</span>
+                     </div>
+                     <div class="portion-chips" id="portion-chips" role="group"></div>
+                  </div>
+
+                  <!-- Norm selector: 10g / 12g / 15g -->
+                  <div class="field field--compact">
+                     <div class="norm-row">
+                        <span class="field__legend" data-i18n="calc.norm">1 ХО =</span>
+                        <div class="norm-toggle" role="group" aria-label="Grams per unit">
+                           <button type="button" class="chip chip--sm" data-set-norm="10" aria-pressed="false" data-i18n="calc.norm.unit10">10 г</button>
+                           <button type="button" class="chip chip--sm" data-set-norm="12" aria-pressed="true" data-i18n="calc.norm.unit12">12 г</button>
+                           <button type="button" class="chip chip--sm" data-set-norm="15" aria-pressed="false" data-i18n="calc.norm.unit15">15 г</button>
+                        </div>
+                     </div>
+                  </div>
+
+                  <p class="form-error" id="calc-error" role="alert" hidden></p>
+
+                  <!-- Live result card -->
+                  <div class="result is-empty" id="calc-result" aria-live="polite">
+                     <div class="result__top">
+                        <div class="result__display">
+                           <span class="result__value" id="calc-result-value">0.0</span>
+                           <span class="result__unit" data-i18n="calc.result.unit">ХО</span>
+                        </div>
+                        <div class="result__carbs" id="calc-result-carbs" hidden></div>
+                     </div>
+                     <div class="result__badges" id="calc-badges" hidden>
+                        <span class="gi-badge" id="calc-gi"></span>
+                        <span class="gi-badge" id="calc-gl"></span>
+                     </div>
+                     <p class="result__formula" id="calc-formula" hidden></p>
+                     <p class="result__caption" id="calc-caption" data-i18n="calc.result.caption">Орієнтовна кількість ХО</p>
+                  </div>
+
+                  <div class="calc-actions">
+                     <button type="button" class="btn" id="calc-add-meal" disabled data-i18n="calc.addToMeal">+ У тарілку</button>
+                     <button type="button" class="btn btn--ghost" id="calc-reset" data-i18n="calc.reset">Скинути</button>
+                  </div>
+               </form>
             </div>
 
-            <form id="calc-form" novalidate>
-               <div class="field field--food">
-                  <label for="calc-food" data-i18n="calc.food">Продукт</label>
-                  <select id="calc-food" name="food">
-                     <option value="" data-i18n="calc.food.placeholder">Оберіть продукт зі списку…</option>
-                  </select>
-                  <p class="field__hint" data-i18n="calc.food.hint">Для обраного продукту використовується орієнтовне довідкове значення вуглеводів.</p>
-               </div>
-
-               <div class="field field--manual">
-                  <label for="calc-carbs" data-i18n="calc.carbs">Вуглеводи в 100 г продукту</label>
-                  <div class="input-suffix">
-                     <input type="number" id="calc-carbs" name="carbs" inputmode="decimal"
-                        min="1" max="100" step="0.1" placeholder="60" autocomplete="off">
-                     <span data-i18n="calc.carbs.suffix">г</span>
-                  </div>
-               </div>
-
-               <div class="field">
-                  <label for="calc-weight" data-i18n="calc.weight">Загальна вага порції</label>
-                  <div class="input-suffix">
-                     <input type="number" id="calc-weight" name="weight" inputmode="numeric"
-                        min="0" max="9999" step="1" maxlength="4" placeholder="40" autocomplete="off">
-                     <span data-i18n="calc.weight.suffix">г / мл</span>
-                  </div>
-               </div>
-
-               <div class="field">
-                  <span class="field__legend" data-i18n="calc.norm">1 ХО дорівнює</span>
-                  <div class="norm-toggle" role="group" aria-label="1 BU = grams of carbohydrates">
-                     <button type="button" class="chip" data-set-norm="10" aria-pressed="false" data-i18n="calc.norm.unit10">10 г</button>
-                     <button type="button" class="chip" data-set-norm="12" aria-pressed="true" data-i18n="calc.norm.unit12">12 г</button>
-                  </div>
-                  <p class="field__hint" data-i18n="calc.norm.hint">Різні джерела використовують 10 або 12 г вуглеводів на одну ХО.</p>
-               </div>
-
-               <p class="form-error" id="calc-error" role="alert" hidden></p>
-
-               <div class="calc-actions">
-                  <button type="submit" class="btn" data-i18n="calc.calculate">Порахувати</button>
-                  <button type="button" class="btn btn--ghost" id="calc-reset" data-i18n="calc.reset">Скинути</button>
-               </div>
-
-               <div class="result is-empty" id="calc-result" aria-live="polite">
-                  <div class="result__display">
-                     <span class="result__value" id="calc-result-value">0.0</span>
-                     <span class="result__unit" data-i18n="calc.result.unit">ХО</span>
-                  </div>
-                  <p class="result__caption" data-i18n="calc.result.caption">Приблизна кількість хлібних одиниць для цієї порції</p>
-                  <p class="result__formula" id="calc-formula" hidden></p>
-                  <p class="result__gi" id="calc-gi" hidden></p>
-               </div>
-            </form>
+            <footer class="calc-foot">
+               <p class="calc-disclaimer" data-i18n="disc.p1">Довідковий інструмент для орієнтовного підрахунку ХО та вуглеводів. Не є медичним виробом і не замінює консультацію лікаря.</p>
+               <a class="calc-privacy-link" href="./privacy.html" data-i18n="app.privacy">Політика конфіденційності</a>
+            </footer>
          </div>
 
-         <p class="calc-disclaimer" data-i18n="disc.p1">Цей калькулятор надається виключно в інформаційних та освітніх цілях. Він не є медичним пристроєм і не діагностує, не лікує та не запобігає жодним захворюванням. Результати є приблизними оцінками й не можуть замінювати пораду кваліфікованого медичного фахівця.</p>
-      </div>
-
-      <section id="food-table" class="food-table-section view-panel" data-view="table" hidden aria-labelledby="view-tab-table table-title">
-         <div class="section-head">
-            <h2 id="table-title" data-i18n="table.h2">Таблиця хлібних одиниць</h2>
-            <p data-i18n="table.lead">Орієнтовна кількість продукту, що містить одну хлібну одиницю, та вуглеводи на 100 г.</p>
-            <p class="table-note" data-i18n="table.note">*Значення в таблиці — приблизні довідкові цифри й можуть відрізнятися залежно від сорту та способу приготування продукту.</p>
-            <p class="table-note" data-i18n="table.gi.note">Колонка «ГІ» — приблизний глікемічний індекс: низький ≤ 55, середній 56–69, високий ≥ 70. «—» означає, що продукт майже не містить вуглеводів.</p>
-         </div>
-
-         <div class="table-controls">
-            <div class="table-search">
-               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="m21 21-4.3-4.3" />
-               </svg>
-               <input type="search" id="table-search" autocomplete="off"
-                  data-i18n-attr="placeholder:table.search,aria-label:table.search.label" placeholder="Пошук продукту…"
-                  aria-label="Пошук продукту в таблиці">
+         <!-- ==================== VIEW 2: MEAL PLATE ==================== -->
+         <section id="meal-panel" class="meal-section view-panel" data-view="meal" hidden aria-labelledby="view-tab-meal meal-title">
+            <div class="section-head section-head--compact">
+               <div>
+                  <h2 id="meal-title" data-i18n="meal.title">Тарілка прийому їжі</h2>
+                  <p class="section-head__sub" data-i18n="meal.lead">Складайте кілька продуктів, щоб бачити суму ХО та вуглеводів за прийом їжі.</p>
+               </div>
             </div>
-            <div class="table-filter" role="group" aria-label="Categories"></div>
-            <div class="table-gi-filter" role="group" data-i18n-attr="aria-label:table.gi.label"
-               aria-label="Фільтр за глікемічним індексом"></div>
-         </div>
 
-         <div class="table-wrap">
-            <table class="food-table">
-               <thead>
-                  <tr>
-                     <th scope="col" data-i18n="table.col.product">Продукт</th>
-                     <th scope="col" data-i18n="table.col.amount">Кількість на 1 ХО</th>
-                     <th scope="col" data-i18n="table.col.carbs">Вуглеводи / 100 г</th>
-                     <th scope="col" data-i18n="table.col.gi">ГІ</th>
-                     <th scope="col"><span class="visually-hidden">Actions</span></th>
-                  </tr>
-               </thead>
-               <tbody id="food-tbody"></tbody>
-            </table>
-         </div>
-         <div class="table-more">
-            <button class="btn btn--ghost table-more__button" id="table-toggle" type="button" aria-controls="food-tbody"
-               aria-expanded="false" data-i18n="table.expand">Показати більше</button>
-         </div>
-      </section>
+            <div class="meal-summary" id="meal-summary" hidden>
+               <div class="meal-summary__main">
+                  <span class="meal-summary__label" data-i18n="meal.summary.bu">Разом ХО</span>
+                  <div class="meal-summary__val">
+                     <span id="meal-total-bu">0.0</span>
+                     <small data-i18n="calc.result.unit">ХО</small>
+                  </div>
+               </div>
+               <div class="meal-summary__stats">
+                  <div class="meal-stat">
+                     <span class="meal-stat__label" data-i18n="meal.summary.carbs">Вуглеводи</span>
+                     <strong id="meal-total-carbs">0 г</strong>
+                  </div>
+                  <div class="meal-stat">
+                     <span class="meal-stat__label" data-i18n="meal.summary.weight">Вага</span>
+                     <strong id="meal-total-weight">0 г</strong>
+                  </div>
+                  <div class="meal-stat" id="meal-gl-wrap" hidden>
+                     <span class="meal-stat__label" data-i18n="meal.summary.gl">ГН страви</span>
+                     <strong id="meal-total-gl">—</strong>
+                  </div>
+               </div>
+            </div>
+
+            <div class="meal-list" id="meal-list"></div>
+
+            <div class="meal-empty" id="meal-empty">
+               <div class="meal-empty__icon" aria-hidden="true">🍽️</div>
+               <h3 data-i18n="meal.empty.title">Тарілка поки порожня</h3>
+               <p data-i18n="meal.empty.text">Порахуйте продукт у калькуляторі та натисніть «+ У тарілку».</p>
+               <button type="button" class="btn" id="meal-empty-cta" data-i18n="meal.empty.cta">Перейти до калькулятора</button>
+            </div>
+
+            <div class="meal-actions" id="meal-actions" hidden>
+               <button type="button" class="btn" id="meal-add-more" data-i18n="meal.addMore">+ Додати продукт</button>
+               <button type="button" class="btn btn--ghost" id="meal-clear" data-i18n="meal.clear">Очистити</button>
+            </div>
+         </section>
+
+         <!-- ==================== VIEW 3: FOOD TABLE ==================== -->
+         <section id="food-table" class="food-table-section view-panel" data-view="table" hidden aria-labelledby="view-tab-table table-title">
+            <div class="table-head-bar">
+               <div class="table-head-bar__left">
+                  <h2 id="table-title" data-i18n="table.h2">Таблиця продуктів</h2>
+                  <button type="button" class="info-pill" id="table-info-toggle" aria-expanded="false"
+                     data-i18n-attr="aria-label:table.infoBtn" aria-label="Довідка">?</button>
+               </div>
+               <button type="button" class="btn btn--sm" id="add-custom-btn" data-i18n="table.addCustom">+ Свій продукт</button>
+            </div>
+
+            <p class="table-info-box" id="table-info-box" hidden data-i18n="table.note"></p>
+
+            <div class="table-controls">
+               <div class="table-search">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                     <circle cx="11" cy="11" r="7" />
+                     <path d="m21 21-4.3-4.3" />
+                  </svg>
+                  <input type="search" id="table-search" autocomplete="off"
+                     data-i18n-attr="placeholder:table.search,aria-label:table.search.label" placeholder="Пошук продукту…"
+                     aria-label="Пошук продукту в таблиці">
+                  <span class="table-search__count" id="table-count"></span>
+               </div>
+               <div class="table-filter" role="group" aria-label="Categories"></div>
+               <div class="table-gi-filter" role="group" data-i18n-attr="aria-label:table.gi.label"
+                  aria-label="Фільтр за глікемічним індексом"></div>
+            </div>
+
+            <div class="food-list" id="food-list"></div>
+
+            <div class="table-more" id="table-more" hidden>
+               <button class="btn btn--ghost table-more__button" id="table-toggle" type="button"
+                  aria-expanded="false" data-i18n="table.expand">Показати ще</button>
+            </div>
+         </section>
       </div>
    </main>
 
+   <!-- ==================== BOTTOM NAVIGATION ==================== -->
    <nav class="bottom-nav" role="tablist" data-i18n-attr="aria-label:nav.sections" aria-label="Розділи застосунку">
       <button type="button" class="bottom-nav__item is-active" id="view-tab-calculator" data-view-tab="calculator"
          role="tab" aria-selected="true" aria-controls="view-panel-calculator">
@@ -221,6 +310,17 @@
          </svg>
          <span data-i18n="nav.calculator">Калькулятор</span>
       </button>
+      <button type="button" class="bottom-nav__item" id="view-tab-meal" data-view-tab="meal" tabindex="-1"
+         role="tab" aria-selected="false" aria-controls="meal-panel">
+         <span class="bottom-nav__icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+               <circle cx="12" cy="12" r="9" />
+               <circle cx="12" cy="12" r="5" />
+            </svg>
+            <span class="nav-badge" id="meal-badge" hidden>0</span>
+         </span>
+         <span data-i18n="nav.meal">Тарілка</span>
+      </button>
       <button type="button" class="bottom-nav__item" id="view-tab-table" data-view-tab="table" tabindex="-1"
          role="tab" aria-selected="false" aria-controls="food-table">
          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -228,7 +328,53 @@
             <line x1="3" y1="10" x2="21" y2="10" />
             <line x1="9" y1="10" x2="9" y2="20" />
          </svg>
-         <span data-i18n="nav.table">Таблиця продуктів</span>
+         <span data-i18n="nav.table">Таблиця</span>
       </button>
    </nav>
+
+   <!-- ==================== CUSTOM FOOD MODAL ==================== -->
+   <div class="modal-backdrop" id="custom-modal" hidden role="dialog" aria-modal="true" aria-labelledby="custom-modal-title">
+      <div class="modal-sheet">
+         <div class="modal-sheet__head">
+            <h3 id="custom-modal-title" data-i18n="custom.title.add">Новий продукт</h3>
+            <button type="button" class="icon-btn icon-btn--sm" id="custom-modal-close" aria-label="Close">×</button>
+         </div>
+         <form id="custom-food-form" novalidate>
+            <input type="hidden" id="custom-id" value="">
+            <div class="field">
+               <label for="custom-name" data-i18n="custom.name">Назва продукту</label>
+               <input type="text" id="custom-name" maxlength="60" autocomplete="off"
+                  data-i18n-attr="placeholder:custom.name.ph" placeholder="Напр., Хліб гречаний">
+            </div>
+            <div class="field">
+               <label for="custom-carbs" data-i18n="custom.carbs">Вуглеводи на 100 г / мл</label>
+               <div class="input-suffix">
+                  <input type="number" id="custom-carbs" inputmode="decimal" min="0.1" max="100" step="0.1" placeholder="45">
+                  <span data-i18n="calc.carbs.suffix">г</span>
+               </div>
+            </div>
+            <div class="field">
+               <label for="custom-piece" data-i18n="custom.piece">Вага 1 штуки / порції (необов’язково)</label>
+               <div class="input-suffix">
+                  <input type="number" id="custom-piece" inputmode="numeric" min="1" max="2000" step="1"
+                     data-i18n-attr="placeholder:custom.piece.ph" placeholder="35">
+                  <span data-i18n="calc.weight.suffix">г / мл</span>
+               </div>
+            </div>
+            <label class="checkbox-row">
+               <input type="checkbox" id="custom-liquid">
+               <span data-i18n="custom.liquid">Це рідина (мл)</span>
+            </label>
+            <p class="form-error" id="custom-error" role="alert" hidden></p>
+            <div class="modal-sheet__actions">
+               <button type="button" class="btn btn--danger-ghost" id="custom-delete" hidden data-i18n="custom.delete">Видалити</button>
+               <button type="button" class="btn btn--ghost" id="custom-cancel" data-i18n="custom.cancel">Скасувати</button>
+               <button type="submit" class="btn" data-i18n="custom.save">Зберегти</button>
+            </div>
+         </form>
+      </div>
+   </div>
+
+   <!-- Toast -->
+   <div class="app-toast" id="app-toast" role="status" aria-live="polite" hidden></div>
 </div>

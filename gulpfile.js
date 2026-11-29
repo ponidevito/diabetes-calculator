@@ -1,4 +1,4 @@
-let project_folder = 'build'
+let project_folder = 'dist'
 let source_folder = 'src'
 
 let path = {
@@ -7,21 +7,18 @@ let path = {
         css: project_folder + '/css/',
         js: project_folder + '/js/',
         img: project_folder + '/img/',
-        fonts: project_folder + '/fonts/',
     },
     src: {
         html: [source_folder + '/*.html', '!' + source_folder + '/_*.html'],
         css: source_folder + '/scss/style.scss',
         js: source_folder + '/js/scripts.js',
         img: source_folder + '/img/**/*.+(png|jpg|jpeg|ico|svg|webp)',
-        fonts: source_folder + '/fonts/*',
     },
     watch: {
         html: source_folder + '/**/*.html',
-        css: source_folder + ['/scss/**/*.scss'],
+        css: source_folder + '/scss/**/*.scss',
         js: source_folder + '/js/**/*.js',
         img: source_folder + '/img/**/*.+(png|jpg|jpeg|ico|svg|webp)',
-        fonts: source_folder + '/fonts/*',
     },
     clean: './' + project_folder + '/',
 }
@@ -40,7 +37,7 @@ let { src, dest } = require('gulp'),
     imagemin = require('gulp-imagemin')
 
 // Browser Sync
-function browserSync(params) {
+function browserSync() {
     browsersync.init({
         server: {
             baseDir: './' + project_folder + '/',
@@ -63,11 +60,6 @@ function images() {
     return src(path.src.img).pipe(dest(path.build.img)).pipe(browsersync.stream())
 }
 
-// Fonts
-function fonts() {
-    return src(path.src.fonts).pipe(dest(path.build.fonts)).pipe(browsersync.stream())
-}
-
 // Images Compress
 function img() {
     return src(path.src.img)
@@ -84,73 +76,66 @@ function img() {
         .pipe(dest(path.build.img))
 }
 
-// JavaScript
+// JavaScript (minified only -> smaller APK/AAB)
 function js() {
     return src(path.src.js)
         .pipe(fileinclude())
-        .pipe(dest(path.build.js))
         .pipe(uglify())
-        .pipe(
-            rename({
-                extname: '.min.js',
-            }),
-        )
+        .pipe(rename({ extname: '.min.js' }))
         .pipe(dest(path.build.js))
         .pipe(browsersync.stream())
 }
 
-// CSS
+// CSS (minified only -> smaller APK/AAB)
 function css() {
     return src(path.src.css)
-        .pipe(
-            scss({
-                outputStyle: 'expanded',
-            }),
-        )
+        .pipe(scss({ outputStyle: 'expanded' }))
         .pipe(group_media())
         .pipe(
             autoprefixer({
-                cascade: true,
-                overrideBrowserslist: ['last 5 versions'],
+                cascade: false,
+                overrideBrowserslist: ['last 3 versions'],
             }),
         )
-        .pipe(dest(path.build.css))
         .pipe(clean_css())
-        .pipe(
-            rename({
-                extname: '.min.css',
-            }),
-        )
+        .pipe(rename({ extname: '.min.css' }))
         .pipe(dest(path.build.css))
         .pipe(browsersync.stream())
 }
 
 // Watch Files
-function watchFiles(params) {
+function watchFiles() {
     gulp.watch([path.watch.html], html)
     gulp.watch([path.watch.css], css)
     gulp.watch([path.watch.js], js)
     gulp.watch([path.watch.img], images)
-    gulp.watch([path.watch.fonts], fonts)
 }
 
-// Clean
-function clean(params) {
-    return del(path.clean)
+// Clean output folder before every production build so no stale assets enter APK
+function clean(cb) {
+    const fs = require('fs')
+    try {
+        fs.rmSync(path.clean, { recursive: true, force: true })
+    } catch (e) {
+        // Ignore transient lock errors on Windows
+    }
+    try {
+        fs.mkdirSync(path.build.css, { recursive: true })
+        fs.mkdirSync(path.build.js, { recursive: true })
+        fs.mkdirSync(path.build.img, { recursive: true })
+    } catch (e) {}
+    cb()
 }
 
-// let build = gulp.series(clean, gulp.parallel(html, js, css, images, fonts))
-
-// Without clean build
-let build = gulp.series(gulp.parallel(html, js, css, images, fonts))
+let build = gulp.series(clean, gulp.parallel(html, js, css, images))
 let watch = gulp.parallel(build, watchFiles, browserSync)
 
+exports.clean = clean
 exports.img = img
 exports.images = images
 exports.js = js
 exports.html = html
 exports.css = css
-exports.fonts = fonts
 exports.build = build
 exports.watch = watch
 exports.default = watch

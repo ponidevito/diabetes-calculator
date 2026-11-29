@@ -1,22 +1,26 @@
 <!DOCTYPE html>
-<html lang="uk" data-theme="light">
+<html lang="en" data-theme="light">
 
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Калькулятор хлібних одиниць</title>
-    <meta name="theme-color" content="#0f9d8f">
+    <title>Bread Units & Carb Calculator</title>
+    <meta name="theme-color" id="meta-theme-color" content="#f6f6f4">
     <meta name="color-scheme" content="light dark">
     <link rel="stylesheet" href="./css/style.min.css">
     <script>
-        // Apply the saved/preferred theme before first paint to avoid a flash.
         (function () {
             document.documentElement.classList.add("js");
             try {
                 var t = localStorage.getItem("buc-theme");
                 if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
                 document.documentElement.setAttribute("data-theme", t);
+                var mc = document.getElementById("meta-theme-color");
+                if (mc) mc.setAttribute("content", t === "dark" ? "#111214" : "#f6f6f4");
+                if (window.AndroidTheme && typeof window.AndroidTheme.setDark === "function") {
+                    window.AndroidTheme.setDark(t === "dark");
+                }
             } catch (e) { }
         })();
     </script>
@@ -24,22 +28,12 @@
 
 <body>
     <div class="wrapper">
-
-    <!-- Main Page -->
-    <main class="main">
-
-        <!-- calculator -->
-    @@include('./html/_calculator-diabetes.html')
-
-    </main>
-
+        <main class="main">
+            @@include('./html/_calculator-diabetes.html')
+        </main>
     </div>
-
-
 
     <script src="./js/scripts.min.js"></script>
 </body>
-
-
 
 </html>

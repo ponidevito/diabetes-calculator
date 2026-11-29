@@ -1,26 +1,56 @@
-// ---------- food table ----------
-// Ported from the breadunits.top calculator (same author/project).
-.section-head {
-  margin-bottom: 1.1rem;
+// ---------- food table (compact mobile-first cards + horizontal 1-row filters) ----------
+.table-head-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
 }
-.section-head h2 {
-  font-size: clamp(1.35rem, 1.05rem + 1.3vw, 1.8rem);
+.table-head-bar__left {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
 }
-.section-head p {
-  margin-top: 0.6rem;
-  font-size: 0.95rem;
+.table-head-bar h2 {
+  font-size: 1.22rem;
+}
+.info-pill {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
   color: var(--text-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
 }
-.section-head .table-note {
-  margin-top: 0.3rem;
-  font-size: 0.73rem;
+.info-pill[aria-expanded="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.table-info-box {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--text-soft);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.6rem;
+}
+.table-info-box[hidden] {
+  display: none;
 }
 
 .table-controls {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  margin-bottom: 0.7rem;
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
 }
 
 .table-search {
@@ -29,7 +59,8 @@
 .table-search input {
   width: 100%;
   font: inherit;
-  padding: 0.8rem 0.9rem 0.8rem 2.5rem;
+  font-size: 0.94rem;
+  padding: 0.62rem 4.8rem 0.62rem 2.35rem;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface);
@@ -42,100 +73,157 @@
 }
 .table-search svg {
   position: absolute;
-  left: 0.9rem;
+  left: 0.85rem;
   top: 50%;
   transform: translateY(-50%);
   width: 16px;
   height: 16px;
   color: var(--text-soft);
+  pointer-events: none;
+}
+.table-search__count {
+  position: absolute;
+  right: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  pointer-events: none;
 }
 
-.table-filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-// GI filter chips sit under the category filter; a hairline separates them
+// Single-row horizontal scroll so products are IMMEDIATELY visible above the fold!
+.table-filter,
 .table-gi-filter {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  padding-top: 0.5rem;
-  border-top: 1px dashed var(--border);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 0.35rem;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+  -webkit-overflow-scrolling: touch;
+}
+.table-filter::-webkit-scrollbar,
+.table-gi-filter::-webkit-scrollbar {
+  display: none;
 }
 
-.table-wrap {
+// ---------- food cards list ----------
+.food-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.food-row {
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  overflow: hidden;
-  background: var(--surface);
-  overflow-x: auto;
+  padding: 0.65rem 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.food-row__fav {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-soft);
+  display: grid;
+  place-items: center;
+}
+.food-row__fav svg {
+  width: 17px;
+  height: 17px;
+}
+.food-row__fav.is-fav {
+  color: var(--star);
+}
+.food-row__fav.is-fav svg {
+  fill: var(--star);
 }
 
-.food-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.95rem;
+.food-row__body {
+  flex: 1;
+  min-width: 0;
 }
-.food-table thead th {
-  text-align: left;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-soft);
-  background: var(--surface-2);
-  padding: 0.8rem 1rem;
+.food-row__top {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
 }
-.food-table td {
-  padding: 0.85rem 1rem;
-  border-top: 1px solid var(--border);
-  vertical-align: middle;
-}
-.food-table tbody tr:hover {
-  background: var(--surface-2);
-}
-.food-table__cat {
-  display: block;
-  font-size: 0.72rem;
-  color: var(--text-soft);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin-bottom: 0.1rem;
-}
-.food-table__action {
-  text-align: right;
+.food-row__name {
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
+.food-row__cat {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  background: var(--surface-2);
+  padding: 0.1rem 0.42rem;
+  border-radius: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.food-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.55rem;
+  margin-top: 0.25rem;
+  font-size: 0.78rem;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+.food-row__bu {
+  font-weight: 700;
+  color: var(--text);
+}
 
-// small pill action button - "use this food in the calculator"
+.food-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+}
+
 .link-btn {
   font: inherit;
   font-weight: 600;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   line-height: 1;
   color: var(--accent-strong);
-  background: transparent;
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
   border-radius: 999px;
-  padding: 0.4rem 0.8rem;
+  padding: 0.42rem 0.72rem;
   cursor: pointer;
   white-space: nowrap;
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease;
-}
-.link-btn:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent);
 }
 .link-btn:active {
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  transform: scale(0.96);
 }
-.food-table__empty {
+.link-btn--icon {
+  padding: 0.38rem 0.5rem;
+  background: var(--surface-2);
+  color: var(--text-soft);
+  border-color: var(--border);
+}
+
+.food-list__empty {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   text-align: center;
   color: var(--text-soft);
-  padding: 2rem 1rem;
+  font-size: 0.88rem;
+  padding: 1.6rem 1rem;
 }
 
 .table-more {
@@ -143,22 +231,23 @@
   justify-content: center;
   padding-top: 0.65rem;
 }
-.table-more__button {
-  min-width: min(100%, 13rem);
-}
 .table-more[hidden] {
   display: none;
 }
+.table-more__button {
+  width: 100%;
+  max-width: 260px;
+}
 
-// coloured pill used in the table cell and the calculator result
+// ---------- GI / GL badge ----------
 .gi-badge {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.25rem;
-  font-size: 0.8rem;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.74rem;
   font-weight: 700;
   line-height: 1;
-  padding: 0.28rem 0.5rem;
+  padding: 0.22rem 0.48rem;
   border-radius: 999px;
   white-space: nowrap;
 }
@@ -178,46 +267,4 @@
   color: var(--text-soft);
   background: var(--surface-2);
   font-weight: 600;
-}
-
-@media (max-width: 640px) {
-  .food-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-  }
-  .food-table,
-  .food-table tbody,
-  .food-table tr,
-  .food-table td {
-    display: block;
-    width: 100%;
-  }
-  .food-table tr {
-    border-top: 1px solid var(--border);
-    padding: 0.5rem 0;
-  }
-  .food-table tr:first-child {
-    border-top: 0;
-  }
-  .food-table td {
-    border: 0;
-    padding: 0.3rem 1rem;
-  }
-  .food-table td[data-label]::before {
-    content: attr(data-label);
-    display: block;
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-soft);
-  }
-  .food-table__action {
-    text-align: left;
-  }
-  .table-more__button {
-    width: 100%;
-  }
 }
