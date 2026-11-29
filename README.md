@@ -5,7 +5,7 @@
 лише виконує арифметичний перевід «вуглеводи → ХО».
 
 ## 🔗 Демо
-👉 [Відкрити калькулятор](https://ponidevito.github.io/diabet-calculator/)
+👉 [Відкрити калькулятор](https://breadunits.top/)
 
 ---
 
