@@ -126,13 +126,14 @@
 
   /* ---------------- toast ---------------- */
   var toastTimer = null;
-  function showToast(msg) {
+  function showToast(msg, isWarn) {
     var el = $("#app-toast");
     if (!el) return;
     el.textContent = msg;
+    el.classList.toggle("app-toast--warn", !!isWarn);
     el.hidden = false;
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.hidden = true; }, 1900);
+    toastTimer = setTimeout(function () { el.hidden = true; }, isWarn ? 2600 : 1900);
   }
 
   /* ---------------- i18n ---------------- */
@@ -586,6 +587,53 @@
   }
 
   /* ---------------- MEAL PLATE ---------------- */
+  var pendingManualItem = null;
+
+  function normalizeName(str) {
+    return String(str == null ? "" : str).trim().replace(/\s+/g, " ").toLowerCase();
+  }
+
+  function mealItemTitle(item) {
+    if (!item) return "";
+    if (item.name && String(item.name).trim()) return String(item.name).trim();
+    var f = item.foodId ? getFood(item.foodId) : null;
+    if (f) return foodName(f);
+    return t("meal.manualItem", { carbs: item.carbsPer100 });
+  }
+
+  function findMealDuplicate(candidate, excludeUid) {
+    var candName = normalizeName(candidate.name);
+    var candFood = candidate.foodId ? getFood(candidate.foodId) : null;
+    var candFoodName = candFood ? normalizeName(foodName(candFood)) : "";
+
+    for (var i = 0; i < state.meal.length; i++) {
+      var item = state.meal[i];
+      if (excludeUid && item.uid === excludeUid) continue;
+      var itemTitleNorm = normalizeName(mealItemTitle(item));
+
+      if (candidate.foodId && item.foodId && item.foodId === candidate.foodId) {
+        return item;
+      }
+      if (candName && itemTitleNorm === candName) {
+        return item;
+      }
+      if (!candName && candFoodName && itemTitleNorm === candFoodName) {
+        return item;
+      }
+      if (!candidate.foodId && !candName && !item.foodId && !normalizeName(item.name) && item.carbsPer100 === candidate.carbsPer100) {
+        return item;
+      }
+    }
+    return null;
+  }
+
+  function pushMealItem(item) {
+    state.meal.push(item);
+    storeJSON("buc-meal", state.meal);
+    renderMeal();
+    showToast(t("calc.added"));
+  }
+
   function addCurrentToMeal() {
     var v = currentInputs();
     if (!inputsValid(v)) {
@@ -595,19 +643,235 @@
       return;
     }
 
-    var item = {
+    if (state.mode === "manual") {
+      openManualNameModal({
+        carbsPer100: round1(v.carbs),
+        weight: Math.round(v.weight)
+      });
+      return;
+    }
+
+    var candidate = {
+      foodId: v.food ? v.food.id : null,
+      name: null,
+      carbsPer100: round1(v.carbs)
+    };
+    if (findMealDuplicate(candidate, null)) {
+      showToast(t("calc.duplicate"), true);
+      return;
+    }
+
+    pushMealItem({
       uid: "m-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
       foodId: v.food ? v.food.id : null,
-      name: v.food ? null : null,
+      name: null,
       carbsPer100: round1(v.carbs),
       weight: Math.round(v.weight),
       gi: v.food && v.food.gi != null ? v.food.gi : null,
       liquid: !!(v.food && v.food.liquid)
+    });
+  }
+
+  /* ---------------- MANUAL ITEM NAME MODAL ---------------- */
+  function openManualNameModal(pending) {
+    var modal = $("#manual-name-modal");
+    if (!modal || !pending) return;
+    pendingManualItem = pending;
+
+    var sumEl = $("#manual-name-summary");
+    if (sumEl) {
+      var u = t("calc.unit.g");
+      var bu = computeBU(pending.carbsPer100, pending.weight, state.norm);
+      sumEl.textContent =
+        pending.carbsPer100 + " " + u + "/100 " + u + " · " +
+        pending.weight + " " + u + " · " +
+        fmt1(bu) + " " + t("calc.result.unit");
+    }
+
+    var input = $("#manual-name-input");
+    var clearBtn = $("#manual-name-clear");
+    var errEl = $("#manual-name-error");
+    if (input) input.value = "";
+    if (clearBtn) clearBtn.hidden = true;
+    if (errEl) { errEl.textContent = ""; errEl.hidden = true; }
+
+    modal.hidden = false;
+    setTimeout(function () { if (input) input.focus(); }, 30);
+  }
+
+  function closeManualNameModal() {
+    var modal = $("#manual-name-modal");
+    pendingManualItem = null;
+    if (!modal || modal.hidden) return false;
+    modal.hidden = true;
+    return true;
+  }
+
+  function commitManualItem(rawName) {
+    if (!pendingManualItem) return;
+    var cleanName = (rawName || "").trim();
+    var errEl = $("#manual-name-error");
+    var candidate = {
+      foodId: null,
+      name: cleanName || null,
+      carbsPer100: pendingManualItem.carbsPer100
     };
-    state.meal.push(item);
+
+    if (findMealDuplicate(candidate, null)) {
+      if (errEl) {
+        errEl.textContent = t("calc.duplicate");
+        errEl.hidden = false;
+      }
+      var input = $("#manual-name-input");
+      if (input) input.focus();
+      return;
+    }
+
+    var item = {
+      uid: "m-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+      foodId: null,
+      name: cleanName || null,
+      carbsPer100: pendingManualItem.carbsPer100,
+      weight: pendingManualItem.weight,
+      gi: null,
+      liquid: false
+    };
+    closeManualNameModal();
+    pushMealItem(item);
+  }
+
+  /* ---------------- MEAL ITEM EDIT MODAL ---------------- */
+  function getMealItem(uid) {
+    if (!uid) return null;
+    for (var i = 0; i < state.meal.length; i++) {
+      if (state.meal[i].uid === uid) return state.meal[i];
+    }
+    return null;
+  }
+
+  function renderMealEditChips(item) {
+    var wrap = $("#meal-edit-chips");
+    if (!wrap || !item) return;
+    var f = item.foodId ? getFood(item.foodId) : null;
+    var isLiq = !!item.liquid;
+    var u = isLiq ? t("calc.unit.ml") : t("calc.unit.g");
+    var chips = [];
+    if (f && f.piece) {
+      chips.push({ w: f.piece, label: t("calc.piece", { w: f.piece, u: u }), piece: true });
+    }
+    var presets = isLiq ? [100, 200, 250, 330] : [50, 100, 150, 200];
+    presets.forEach(function (w) {
+      if (!f || f.piece !== w) chips.push({ w: w, label: w + " " + u, piece: false });
+    });
+    wrap.innerHTML = chips.map(function (c) {
+      return '<button type="button" class="portion-chip' + (c.piece ? " portion-chip--piece" : "") + '" data-edit-weight="' + c.w + '">' + esc(c.label) + "</button>";
+    }).join("");
+  }
+
+  function updateMealEditPreview() {
+    var prev = $("#meal-edit-preview");
+    if (!prev) return;
+    var item = getMealItem(($("#meal-edit-uid") || {}).value);
+    var w = num(($("#meal-edit-weight") || {}).value);
+    if (!item || isNaN(w) || w <= 0) {
+      prev.hidden = true;
+      return;
+    }
+    var c = computeCarbs(item.carbsPer100, w);
+    var bu = c / state.norm;
+    prev.textContent = fmt1(bu) + " " + t("calc.result.unit") + " · " + t("calc.result.carbs", { carbs: round1(c) });
+    prev.hidden = false;
+  }
+
+  function openMealEditModal(uid, focusField) {
+    var modal = $("#meal-edit-modal");
+    var item = getMealItem(uid);
+    if (!modal || !item) return;
+
+    var f = item.foodId ? getFood(item.foodId) : null;
+    var nameInput = $("#meal-edit-name");
+    var nameClear = $("#meal-edit-name-clear");
+    var weightInput = $("#meal-edit-weight");
+    var unitEl = $("#meal-edit-unit");
+    var errEl = $("#meal-edit-error");
+
+    $("#meal-edit-uid").value = item.uid;
+    if (nameInput) {
+      var initialName = item.name ? String(item.name).trim() : (f ? foodName(f) : "");
+      nameInput.value = initialName;
+      nameInput.setAttribute("placeholder", f ? foodName(f) : t("mealEdit.name.ph"));
+      if (nameClear) nameClear.hidden = !initialName;
+    }
+    if (weightInput) weightInput.value = String(item.weight);
+    if (unitEl) unitEl.textContent = item.liquid ? t("calc.unit.ml") : t("calc.unit.g");
+    if (errEl) { errEl.textContent = ""; errEl.hidden = true; }
+
+    renderMealEditChips(item);
+    updateMealEditPreview();
+    modal.hidden = false;
+
+    setTimeout(function () {
+      if (focusField === "weight" && weightInput) {
+        weightInput.focus();
+        if (typeof weightInput.select === "function") weightInput.select();
+      } else if (nameInput) {
+        nameInput.focus();
+        if (typeof nameInput.select === "function") nameInput.select();
+      }
+    }, 30);
+  }
+
+  function closeMealEditModal() {
+    var modal = $("#meal-edit-modal");
+    if (!modal || modal.hidden) return false;
+    modal.hidden = true;
+    return true;
+  }
+
+  function saveMealEdit(e) {
+    e.preventDefault();
+    var uid = ($("#meal-edit-uid") || {}).value;
+    var item = getMealItem(uid);
+    if (!item) { closeMealEditModal(); return; }
+
+    var errEl = $("#meal-edit-error");
+    var weightInput = $("#meal-edit-weight");
+    var nameInput = $("#meal-edit-name");
+    var w = num(weightInput ? weightInput.value : "");
+    if (isNaN(w) || w <= 0) {
+      if (errEl) { errEl.textContent = t("mealEdit.error.weight"); errEl.hidden = false; }
+      if (weightInput) weightInput.focus();
+      return;
+    }
+
+    var cleanName = (nameInput ? nameInput.value : "").trim();
+    var baseFood = item.foodId ? getFood(item.foodId) : null;
+    var newName = null;
+    if (item.foodId) {
+      if (cleanName && (!baseFood || normalizeName(cleanName) !== normalizeName(foodName(baseFood)))) {
+        newName = cleanName;
+      }
+    } else {
+      newName = cleanName || null;
+    }
+
+    var candidate = {
+      foodId: item.foodId,
+      name: newName,
+      carbsPer100: item.carbsPer100
+    };
+    if (findMealDuplicate(candidate, item.uid)) {
+      if (errEl) { errEl.textContent = t("calc.duplicate"); errEl.hidden = false; }
+      if (nameInput) nameInput.focus();
+      return;
+    }
+
+    item.name = newName;
+    item.weight = Math.max(1, Math.min(9999, Math.round(w)));
     storeJSON("buc-meal", state.meal);
+    closeMealEditModal();
     renderMeal();
-    showToast(t("calc.added"));
+    showToast(t("meal.updated"));
   }
 
   function updateMealBadge() {
@@ -624,6 +888,7 @@
     var summaryEl = $("#meal-summary");
     var emptyEl = $("#meal-empty");
     var actionsEl = $("#meal-actions");
+    var hintEl = $("#meal-hint");
     if (!listEl) return;
 
     if (!state.meal.length) {
@@ -631,12 +896,14 @@
       if (summaryEl) summaryEl.hidden = true;
       if (emptyEl) emptyEl.hidden = false;
       if (actionsEl) actionsEl.hidden = true;
+      if (hintEl) hintEl.hidden = true;
       return;
     }
 
     if (summaryEl) summaryEl.hidden = false;
     if (emptyEl) emptyEl.hidden = true;
     if (actionsEl) actionsEl.hidden = false;
+    if (hintEl) hintEl.hidden = false;
 
     var totalCarbs = 0;
     var totalWeight = 0;
@@ -645,8 +912,7 @@
     var unitBU = t("calc.result.unit");
 
     listEl.innerHTML = state.meal.map(function (item) {
-      var f = item.foodId ? getFood(item.foodId) : null;
-      var title = f ? foodName(f) : t("meal.manualItem", { carbs: item.carbsPer100 });
+      var title = mealItemTitle(item);
       var c = computeCarbs(item.carbsPer100, item.weight);
       var bu = c / state.norm;
       var u = item.liquid ? t("calc.unit.ml") : t("calc.unit.g");
@@ -659,17 +925,24 @@
 
       return (
         '<div class="meal-item" data-meal-uid="' + esc(item.uid) + '">' +
-          '<div class="meal-item__info">' +
-            '<div class="meal-item__name">' + esc(title) + "</div>" +
+          '<div class="meal-item__top">' +
+            '<div class="meal-item__name" data-meal-name="' + esc(item.uid) + '" title="' + esc(title) + '">' + esc(title) + "</div>" +
+            '<div class="meal-item__top-actions">' +
+              '<button type="button" class="meal-item__edit" data-meal-edit="' + esc(item.uid) + '" aria-label="' + esc(t("meal.edit")) + '">✎</button>' +
+              '<button type="button" class="meal-item__del" data-meal-del="' + esc(item.uid) + '" aria-label="' + esc(t("meal.remove")) + '">×</button>' +
+            "</div>" +
+          "</div>" +
+          '<div class="meal-item__bottom">' +
             '<div class="meal-item__meta">' + round1(c) + " " + esc(t("calc.unit.g")) + " · " + item.carbsPer100 + "%</div>" +
+            '<div class="meal-item__controls">' +
+              '<div class="meal-item__stepper">' +
+                '<button type="button" class="meal-item__step" data-meal-step="-10" aria-label="-10">−</button>' +
+                '<button type="button" class="meal-item__w" data-meal-edit-weight="' + esc(item.uid) + '" aria-label="' + esc(t("meal.editWeight")) + '">' + item.weight + " " + esc(u) + "</button>" +
+                '<button type="button" class="meal-item__step" data-meal-step="10" aria-label="+10">+</button>' +
+              "</div>" +
+              '<div class="meal-item__bu">' + fmt1(bu) + "</div>" +
+            "</div>" +
           "</div>" +
-          '<div class="meal-item__stepper">' +
-            '<button type="button" class="meal-item__step" data-meal-step="-10" aria-label="-10">−</button>' +
-            '<span class="meal-item__w">' + item.weight + " " + esc(u) + "</span>" +
-            '<button type="button" class="meal-item__step" data-meal-step="10" aria-label="+10">+</button>' +
-          "</div>" +
-          '<div class="meal-item__bu">' + fmt1(bu) + "</div>" +
-          '<button type="button" class="meal-item__del" data-meal-del="' + esc(item.uid) + '" aria-label="' + esc(t("meal.remove")) + '">×</button>' +
         "</div>"
       );
     }).join("");
@@ -942,6 +1215,8 @@
 
   // Called by MainActivity.java when the Android Back button is pressed
   window.__bucHandleBack = function () {
+    if (closeManualNameModal()) return true;
+    if (closeMealEditModal()) return true;
     if (closeCustomModal()) return true;
     if (closeLangMenu()) return true;
     if (closeCombobox()) return true;
@@ -1096,6 +1371,16 @@
           renderMeal();
           return;
         }
+        var editBtn = e.target.closest("[data-meal-edit]");
+        if (editBtn) {
+          openMealEditModal(editBtn.getAttribute("data-meal-edit"), "name");
+          return;
+        }
+        var weightBtn = e.target.closest("[data-meal-edit-weight]");
+        if (weightBtn) {
+          openMealEditModal(weightBtn.getAttribute("data-meal-edit-weight"), "weight");
+          return;
+        }
         var step = e.target.closest("[data-meal-step]");
         if (step) {
           var row = step.closest("[data-meal-uid]");
@@ -1109,7 +1394,126 @@
           renderMeal();
         }
       });
+
+      // Long-press on meal item name to rename
+      var lpTimer = null;
+      var lpEl = null;
+      var lpStartX = 0;
+      var lpStartY = 0;
+
+      function cancelLongPress() {
+        if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
+        if (lpEl) { lpEl.classList.remove("is-pressing"); lpEl = null; }
+      }
+
+      mealList.addEventListener("pointerdown", function (e) {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        var nameEl = e.target.closest("[data-meal-name]");
+        if (!nameEl) return;
+        cancelLongPress();
+        lpEl = nameEl;
+        lpStartX = e.clientX;
+        lpStartY = e.clientY;
+        nameEl.classList.add("is-pressing");
+        var targetUid = nameEl.getAttribute("data-meal-name");
+        lpTimer = setTimeout(function () {
+          cancelLongPress();
+          if (navigator.vibrate) { try { navigator.vibrate(25); } catch (err) {} }
+          openMealEditModal(targetUid, "name");
+        }, 450);
+      });
+
+      mealList.addEventListener("pointermove", function (e) {
+        if (!lpTimer) return;
+        if (Math.abs(e.clientX - lpStartX) > 10 || Math.abs(e.clientY - lpStartY) > 10) {
+          cancelLongPress();
+        }
+      });
+
+      mealList.addEventListener("pointerup", cancelLongPress);
+      mealList.addEventListener("pointercancel", cancelLongPress);
+      mealList.addEventListener("pointerleave", cancelLongPress);
+      mealList.addEventListener("contextmenu", function (e) {
+        if (e.target.closest("[data-meal-name]")) e.preventDefault();
+      });
     }
+
+    // Manual item naming modal events
+    var manualNameModal = $("#manual-name-modal");
+    var manualNameForm = $("#manual-name-form");
+    var manualNameInput = $("#manual-name-input");
+    var manualNameClear = $("#manual-name-clear");
+    var manualNameSkip = $("#manual-name-skip");
+    var manualNameClose = $("#manual-name-close");
+    if (manualNameForm) manualNameForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      commitManualItem(manualNameInput ? manualNameInput.value : "");
+    });
+    if (manualNameSkip) manualNameSkip.addEventListener("click", function () { commitManualItem(""); });
+    if (manualNameClose) manualNameClose.addEventListener("click", closeManualNameModal);
+    if (manualNameModal) manualNameModal.addEventListener("click", function (e) {
+      if (e.target === manualNameModal) closeManualNameModal();
+    });
+    if (manualNameInput) manualNameInput.addEventListener("input", function () {
+      if (manualNameClear) manualNameClear.hidden = !manualNameInput.value;
+      var errEl = $("#manual-name-error");
+      if (errEl) errEl.hidden = true;
+    });
+    if (manualNameClear) manualNameClear.addEventListener("click", function () {
+      if (manualNameInput) { manualNameInput.value = ""; manualNameInput.focus(); }
+      manualNameClear.hidden = true;
+      var errEl = $("#manual-name-error");
+      if (errEl) errEl.hidden = true;
+    });
+
+    // Meal item edit modal events
+    var mealEditModal = $("#meal-edit-modal");
+    var mealEditForm = $("#meal-edit-form");
+    var mealEditName = $("#meal-edit-name");
+    var mealEditNameClear = $("#meal-edit-name-clear");
+    var mealEditWeight = $("#meal-edit-weight");
+    var mealEditChips = $("#meal-edit-chips");
+    var mealEditClose = $("#meal-edit-close");
+    var mealEditCancel = $("#meal-edit-cancel");
+    if (mealEditForm) mealEditForm.addEventListener("submit", saveMealEdit);
+    if (mealEditClose) mealEditClose.addEventListener("click", closeMealEditModal);
+    if (mealEditCancel) mealEditCancel.addEventListener("click", closeMealEditModal);
+    if (mealEditModal) mealEditModal.addEventListener("click", function (e) {
+      if (e.target === mealEditModal) closeMealEditModal();
+    });
+    if (mealEditName) mealEditName.addEventListener("input", function () {
+      if (mealEditNameClear) mealEditNameClear.hidden = !mealEditName.value;
+      var errEl = $("#meal-edit-error");
+      if (errEl) errEl.hidden = true;
+    });
+    if (mealEditNameClear) mealEditNameClear.addEventListener("click", function () {
+      if (mealEditName) { mealEditName.value = ""; mealEditName.focus(); }
+      mealEditNameClear.hidden = true;
+      var errEl = $("#meal-edit-error");
+      if (errEl) errEl.hidden = true;
+    });
+    if (mealEditWeight) mealEditWeight.addEventListener("input", function () {
+      var trimmed = mealEditWeight.value.replace(/\D/g, "").slice(0, 4);
+      if (mealEditWeight.value !== trimmed) mealEditWeight.value = trimmed;
+      var errEl = $("#meal-edit-error");
+      if (errEl) errEl.hidden = true;
+      updateMealEditPreview();
+    });
+    if (mealEditChips) mealEditChips.addEventListener("click", function (e) {
+      var chip = e.target.closest("[data-edit-weight]");
+      if (!chip || !mealEditWeight) return;
+      mealEditWeight.value = chip.getAttribute("data-edit-weight");
+      var errEl = $("#meal-edit-error");
+      if (errEl) errEl.hidden = true;
+      updateMealEditPreview();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      if (closeManualNameModal()) return;
+      if (closeMealEditModal()) return;
+      closeCustomModal();
+    });
 
     var mealEmptyCta = $("#meal-empty-cta");
     if (mealEmptyCta) mealEmptyCta.addEventListener("click", function () { setView("calculator"); });

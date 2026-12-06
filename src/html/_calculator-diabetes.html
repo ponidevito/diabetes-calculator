@@ -239,6 +239,8 @@
                </div>
             </div>
 
+            <p class="meal-hint" id="meal-hint" hidden data-i18n="meal.hint">Натисніть на вагу або ✎ (чи затисніть назву), щоб змінити</p>
+
             <div class="meal-list" id="meal-list"></div>
 
             <div class="meal-empty" id="meal-empty">
@@ -370,6 +372,67 @@
                <button type="button" class="btn btn--danger-ghost" id="custom-delete" hidden data-i18n="custom.delete">Видалити</button>
                <button type="button" class="btn btn--ghost" id="custom-cancel" data-i18n="custom.cancel">Скасувати</button>
                <button type="submit" class="btn" data-i18n="custom.save">Зберегти</button>
+            </div>
+         </form>
+      </div>
+   </div>
+
+   <!-- ==================== MANUAL ITEM NAME MODAL ==================== -->
+   <div class="modal-backdrop" id="manual-name-modal" hidden role="dialog" aria-modal="true" aria-labelledby="manual-name-title">
+      <div class="modal-sheet">
+         <div class="modal-sheet__head">
+            <h3 id="manual-name-title" data-i18n="manualName.title">Як назвати продукт?</h3>
+            <button type="button" class="icon-btn icon-btn--sm" id="manual-name-close" aria-label="Close">×</button>
+         </div>
+         <p class="modal-sheet__summary" id="manual-name-summary"></p>
+         <form id="manual-name-form" novalidate>
+            <div class="field">
+               <label for="manual-name-input" data-i18n="manualName.label">Назва продукту</label>
+               <div class="input-clearable">
+                  <input type="text" id="manual-name-input" maxlength="60" autocomplete="off"
+                     data-i18n-attr="placeholder:manualName.ph" placeholder="Напр., Борщ, булочка, сирник…">
+                  <button type="button" class="input-clearable__btn" id="manual-name-clear" hidden aria-label="Clear">×</button>
+               </div>
+            </div>
+            <p class="form-error" id="manual-name-error" role="alert" hidden></p>
+            <div class="modal-sheet__actions modal-sheet__actions--split">
+               <button type="button" class="btn btn--ghost" id="manual-name-skip" data-i18n="manualName.skip">Без назви</button>
+               <button type="submit" class="btn" data-i18n="manualName.add">Додати</button>
+            </div>
+         </form>
+      </div>
+   </div>
+
+   <!-- ==================== MEAL ITEM EDIT MODAL ==================== -->
+   <div class="modal-backdrop" id="meal-edit-modal" hidden role="dialog" aria-modal="true" aria-labelledby="meal-edit-title">
+      <div class="modal-sheet">
+         <div class="modal-sheet__head">
+            <h3 id="meal-edit-title" data-i18n="mealEdit.title">Змінити продукт у тарілці</h3>
+            <button type="button" class="icon-btn icon-btn--sm" id="meal-edit-close" aria-label="Close">×</button>
+         </div>
+         <form id="meal-edit-form" novalidate>
+            <input type="hidden" id="meal-edit-uid" value="">
+            <div class="field">
+               <label for="meal-edit-name" data-i18n="mealEdit.name">Назва продукту</label>
+               <div class="input-clearable">
+                  <input type="text" id="meal-edit-name" maxlength="60" autocomplete="off"
+                     data-i18n-attr="placeholder:mealEdit.name.ph" placeholder="Напр., Суп, хліб, яблуко…">
+                  <button type="button" class="input-clearable__btn" id="meal-edit-name-clear" hidden aria-label="Clear">×</button>
+               </div>
+            </div>
+            <div class="field">
+               <label for="meal-edit-weight" data-i18n="mealEdit.weight">Вага порції</label>
+               <div class="input-suffix">
+                  <input type="number" id="meal-edit-weight" inputmode="numeric" min="1" max="9999" step="1" autocomplete="off">
+                  <span id="meal-edit-unit" data-i18n="calc.unit.g">г</span>
+               </div>
+               <div class="portion-chips" id="meal-edit-chips" role="group"></div>
+            </div>
+            <div class="modal-sheet__preview" id="meal-edit-preview" hidden></div>
+            <p class="form-error" id="meal-edit-error" role="alert" hidden></p>
+            <div class="modal-sheet__actions modal-sheet__actions--split">
+               <button type="button" class="btn btn--ghost" id="meal-edit-cancel" data-i18n="custom.cancel">Скасувати</button>
+               <button type="submit" class="btn" data-i18n="mealEdit.save">Зберегти</button>
             </div>
          </form>
       </div>
